@@ -116,7 +116,7 @@ def make_training_args(args):
         logging_steps=args.logging_steps,
         predict_with_generate=True,
         save_total_limit=2,
-        fp16=True,
+        fp16=False,
         report_to=args.report_to,
         generation_max_length=args.max_target_length,
     )
