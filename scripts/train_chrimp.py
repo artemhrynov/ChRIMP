@@ -174,6 +174,13 @@ def main():
     tokenizer = AutoTokenizer.from_pretrained(args.tokenizer_name)
     model = AutoModelForSeq2SeqLM.from_pretrained(args.base_model)
 
+    old_vocab_size = model.get_input_embeddings().num_embeddings
+    new_vocab_size = len(tokenizer)
+
+    if new_vocab_size != old_vocab_size:
+        print(f"Resizing token embeddings: {old_vocab_size} -> {new_vocab_size}")
+        model.resize_token_embeddings(new_vocab_size)
+
     if model.config.pad_token_id is None:
         model.config.pad_token_id = tokenizer.pad_token_id
 
