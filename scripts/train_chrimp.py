@@ -223,24 +223,25 @@ def main():
 
     training_args = make_training_args(args)
 
-    trainer = Seq2SeqTrainer(
-        model=model,
-        args=training_args,
-        train_dataset=tokenized["train"],
-        eval_dataset=tokenized[eval_split] if eval_split is not None else None,
-        tokenizer=tokenizer,
-        data_collator=data_collator,
-        compute_metrics=exact_match_metric(tokenizer)
-        if eval_split is not None
-        else None,
-    )
+    trainer_kwargs = dict(
+    model=model,
+    args=training_args,
+    train_dataset=tokenized["train"],
+    eval_dataset=tokenized[eval_split] if eval_split is not None else None,
+    data_collator=data_collator,
+    compute_metrics=exact_match_metric(tokenizer)
+    if eval_split is not None
+    else None,
+)
 
-    trainer.train()
+    trainer_signature = inspect.signature(Seq2SeqTrainer.__init__)
 
-    trainer.save_model(args.output_dir)
-    tokenizer.save_pretrained(args.output_dir)
+    if "processing_class" in trainer_signature.parameters:
+        trainer_kwargs["processing_class"] = tokenizer
+    elif "tokenizer" in trainer_signature.parameters:
+        trainer_kwargs["tokenizer"] = tokenizer
 
-    print(f"Saved model to: {args.output_dir}")
+    trainer = Seq2SeqTrainer(**trainer_kwargs)
 
 
 if __name__ == "__main__":
