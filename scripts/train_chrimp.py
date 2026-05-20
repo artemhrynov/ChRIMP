@@ -242,6 +242,12 @@ def main():
         trainer_kwargs["tokenizer"] = tokenizer
 
     trainer = Seq2SeqTrainer(**trainer_kwargs)
+    trainer.train()
+    
+    trainer.save_model(args.output_dir)
+    tokenizer.save_pretrained(args.output_dir)
+
+    print(f"Saved model to: {args.output_dir}")
 
 
 if __name__ == "__main__":
