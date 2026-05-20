@@ -33,7 +33,7 @@ def parse_args():
     parser.add_argument(
         "--base_model",
         type=str,
-        default="SchwallerGroup/chrimp_T5_min_min_1_mech-uspto-31k",
+        default="SchwallerGroup/chrimp_T5_min_min_1_flower",
         help="Base T5 checkpoint to fine-tune.",
     )
     parser.add_argument(
