@@ -39,7 +39,7 @@ def parse_args():
     parser.add_argument(
         "--tokenizer_name",
         type=str,
-        default="SchwallerGroup/MechSMILES_tokenizer",
+        default="src/chrimp/agent/tokenizer/mechsmiles_tokenizer_folder",
         help="Tokenizer to use.",
     )
 
@@ -224,15 +224,15 @@ def main():
     training_args = make_training_args(args)
 
     trainer_kwargs = dict(
-    model=model,
-    args=training_args,
-    train_dataset=tokenized["train"],
-    eval_dataset=tokenized[eval_split] if eval_split is not None else None,
-    data_collator=data_collator,
-    compute_metrics=exact_match_metric(tokenizer)
-    if eval_split is not None
-    else None,
-)
+        model=model,
+        args=training_args,
+        train_dataset=tokenized["train"],
+        eval_dataset=tokenized[eval_split] if eval_split is not None else None,
+        data_collator=data_collator,
+        compute_metrics=exact_match_metric(tokenizer)
+        if eval_split is not None
+        else None,
+    )
 
     trainer_signature = inspect.signature(Seq2SeqTrainer.__init__)
 
@@ -243,7 +243,7 @@ def main():
 
     trainer = Seq2SeqTrainer(**trainer_kwargs)
     trainer.train()
-    
+
     trainer.save_model(args.output_dir)
     tokenizer.save_pretrained(args.output_dir)
 
