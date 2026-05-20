@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import numpy as np
 import argparse
 import inspect
 from pathlib import Path
@@ -72,30 +73,72 @@ def parse_args():
 
 def exact_match_metric(tokenizer):
     def compute_metrics(eval_pred):
-        predictions, labels = eval_pred
+        """
+        Computes evaluation metrics for seq2seq ChRIMP training.
 
-        if isinstance(predictions, tuple):
-            predictions = predictions[0]
+        """
+
+        preds, labels = eval_pred
+
+        # Sometimes predictions are returned as a tuple
+        if isinstance(preds, tuple):
+            preds = preds[0]
+
+        preds = np.asarray(preds)
+        labels = np.asarray(labels)
+
+        # If preds are logits with shape (batch, seq_len, vocab_size),
+        # convert them to token ids.
+        if preds.ndim == 3:
+            preds = np.argmax(preds, axis=-1)
+
+        # Get a safe padding token id
+        pad_token_id = tokenizer.pad_token_id
+
+        if pad_token_id is None:
+            pad_token_id = tokenizer.eos_token_id
+
+        if pad_token_id is None:
+            pad_token_id = 0
+
+        # Replace all negative token ids.
+        # This fixes:
+        # OverflowError: can't convert negative int to unsigned
+        preds = np.where(preds < 0, pad_token_id, preds)
+        labels = np.where(labels < 0, pad_token_id, labels)
+
+        # Also protect against impossible token ids
+        vocab_size = len(tokenizer)
+        preds = np.where(preds >= vocab_size, pad_token_id, preds)
+        labels = np.where(labels >= vocab_size, pad_token_id, labels)
 
         decoded_preds = tokenizer.batch_decode(
-            predictions,
-            skip_special_tokens=True,
+            preds,
+            skip_special_tokens=True
         )
 
-        labels = np.where(labels != -100, labels, tokenizer.pad_token_id)
         decoded_labels = tokenizer.batch_decode(
             labels,
-            skip_special_tokens=True,
+            skip_special_tokens=True
         )
 
+        # Clean strings
         decoded_preds = [pred.strip() for pred in decoded_preds]
         decoded_labels = [label.strip() for label in decoded_labels]
 
-        exact = np.mean(
-            [pred == label for pred, label in zip(decoded_preds, decoded_labels)]
-        )
+        # Exact string match accuracy
+        correct = 0
+        total = len(decoded_labels)
 
-        return {"exact_match": exact}
+        for pred, label in zip(decoded_preds, decoded_labels):
+            if pred == label:
+                correct += 1
+
+        accuracy = correct / total if total > 0 else 0.0
+
+        return {
+            "accuracy": accuracy,
+        }
 
     return compute_metrics
 
