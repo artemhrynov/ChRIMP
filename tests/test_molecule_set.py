@@ -30,9 +30,13 @@ class TestMoleculeSet:
         assert count_1 == count_3, f"Atom count changed during move {move} on {smiles}"
         assert count_3 == count_4, f"Atom count changed for: {smiles} + move {move}"
 
-    def test_mix_replaces_retain_in_attack_stereo_modes(self):
-        assert "mix" in MoleculeSet.attack_stereo_modes
-        assert "mix" not in MoleculeSet.attack_stereo_modes
+    def test_attack_stereo_modes_use_current_public_modes(self):
+        assert MoleculeSet.attack_stereo_modes == {
+            "invert",
+            "mix",
+            "unknown",
+            "clear",
+        }
 
         ms = MoleculeSet.from_smiles("F[P@](Cl)(Br)I")
 
