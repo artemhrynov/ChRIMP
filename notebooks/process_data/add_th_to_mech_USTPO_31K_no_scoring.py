@@ -53,7 +53,11 @@ def split_mech_smi(mech_smi: str) -> tuple[str, str, str]:
     return smiles, arrows, stereo
 
 
-def canonical_unmapped_smiles(smiles: str, uncharge: bool = False) -> str | None:
+def canonical_unmapped_smiles(
+    smiles: str,
+    uncharge: bool = False,
+    isomeric: bool = True,
+) -> str | None:
     if not isinstance(smiles, str) or not smiles:
         return ""
 
@@ -77,13 +81,19 @@ def canonical_unmapped_smiles(smiles: str, uncharge: bool = False) -> str | None
             return None
 
     try:
-        return Chem.MolToSmiles(mol, isomericSmiles=True, canonical=True)
+        return Chem.MolToSmiles(
+            mol,
+            isomericSmiles=isomeric,
+            canonical=True,
+        )
     except Exception:
         return None
 
 
 def canonical_component_counter(
-    smiles: str, uncharge: bool = False
+    smiles: str,
+    uncharge: bool = False,
+    isomeric: bool = True,
 ) -> Counter[str] | None:
     canonical = canonical_unmapped_smiles(smiles, uncharge=uncharge)
     if canonical is None:
@@ -234,8 +244,7 @@ def candidate_matches(candidate_mech_smi: str, target_counter: Counter[str]) -> 
 
 
 def infer_th_mech_smi(mech_smi: str, target_smiles: str) -> tuple[str, str]:
-    if "@" not in mech_smi:
-        return mech_smi, "no_input_stereo"
+    
 
     target_counter = canonical_component_counter(target_smiles)
     if target_counter is None:

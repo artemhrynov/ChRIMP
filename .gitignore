@@ -58,8 +58,8 @@ MANIFEST
 **/*.pth
 
 # Notebooks are stored as .py for better version control and translated to .ipynb via jupytext
-**/*.ipynb
-notebooks/*.ipynb
+#**/*.ipynb
+#notebooks/*.ipynb
 
 data/flower_nature/*
 !data/flower_nature/.placeholder
