@@ -1,0 +1,12 @@
+section,total_examples,n_correct,n_wrong,exact_match_accuracy,exact_match_accuracy_percent,targets_with_TH,predictions_with_TH,true_positive_TH,missing_TH_errors,extra_TH_errors,TH_recall,TH_recall_percent,TH_precision,TH_precision_percent,TH_F1,TH_F1_percent,category,n_examples,th_status,target_has_TH_rate,prediction_has_TH_rate,th_event_types
+global_accuracy,11625.0,0.0,11625.0,0.0,0.0,,,,,,,,,,,,,,,,,
+TH_metrics,,,,,,1428.0,0.0,0.0,1428.0,0.0,0.0,0.0,,,,,,,,,,
+chiral_vs_non_chiral,,0.0,1428.0,0.0,0.0,,,,,,,,,,,,chiral_target_has_TH,1428.0,,,,
+chiral_vs_non_chiral,,0.0,10197.0,0.0,0.0,,,,,,,,,,,,non_chiral_target_no_TH,10197.0,,,,
+by_th_status,,0.0,,0.0,0.0,,,,,,,,,,,,,10001.0,no_stereo_relevant_event,0.0,0.0,
+by_th_status,,0.0,,0.0,0.0,,,,,,,,,,,,,1427.0,added_mix,1.0,0.0,
+by_th_status,,0.0,,0.0,0.0,,,,,,,,,,,,,196.0,no_matching_mode,0.0,0.0,
+by_th_status,,0.0,,0.0,0.0,,,,,,,,,,,,,1.0,added_clear,1.0,0.0,
+by_th_event_types,,0.0,,0.0,0.0,,,,,,,,,,,,,10001.0,,0.0,0.0,
+by_th_event_types,,0.0,,0.0,0.0,,,,,,,,,,,,,1623.0,,0.8792359827479975,0.0,planar_to_tetrahedral
+by_th_event_types,,0.0,,0.0,0.0,,,,,,,,,,,,,1.0,,1.0,0.0,tetrahedral_acceptor
