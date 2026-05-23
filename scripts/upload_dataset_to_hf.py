@@ -1,6 +1,6 @@
 from datasets import load_from_disk
 
-dataset = load_from_disk("data/processed/mech_uspto_31k_th")
+dataset = load_from_disk("data/mech_uspto_31k_th")
 
 print(dataset)
 
