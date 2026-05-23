@@ -1,13 +1,19 @@
-[![PyScaffold](https://img.shields.io/badge/-PyScaffold-005CA0?logo=pyscaffold)](https://pyscaffold.org/)
-
 # ChRIMP
 
 <img src="data/figures/chrimp_logo.png" alt="ChRIMP Logo" width="25%">
 
-This repo is linked with the ChRIMP and MechSMILES paper released by the SchwallerGroup (More info below)
+This repository extends the original [ChRIMP / MechSMILES project](https://github.com/schwallergroup/ChRIMP) from the SchwallerGroup, developed by Theo Neukomm, with explicit support for tetrahedral chirality.
 
-## Installation
-The requirements needed to run the code in this repository smoothly is mentioned in `requirements.txt`.
+The extension keeps the original MechSMILES electron-flow representation and adds an optional stereochemical update field:
+
+```text
+smiles|electron_movement|TH(center,'mode',ligand_replacements)
+```
+
+The `TH(...)` annotation is used to represent tetrahedral stereochemical outcomes such as inversion, clearing an assignment, unknown stereochemical outcome, or racemic or mixed formation. The added code covers parsing, formatting, remapping, tokenization, dataset annotation, model training, and tests for this tetrahedral-chirality extension.
+
+## Required dependencies
+The requirements needed to run the code in this repository smoothly are listed in `requirements.txt`.
 We highly recommend to create a new environment to avoid any unexpected behavior:
 
 ```bash
@@ -21,38 +27,63 @@ The dependencies can be easily installed with:
 pip install -r requirements.txt
 ```
 
+## Dataset annotation
+
+The dataset was created from the original [SchwallerGroup/mech_uspto_31k](https://huggingface.co/datasets/SchwallerGroup/mech_uspto_31k) dataset. The source dataset is left unchanged; the annotation script preserves the original train/val/test splits and adds a TH-aware target column, `mech_smi_min_th`.
+
+The annotation detects stereochemistry-relevant elementary steps and appends `TH(...)` updates where a tetrahedral outcome should be represented explicitly. Two event types are considered:
+
+- attacks on already tetrahedral chiral acceptors, tested with `invert` and `clear`
+- attacks on prochiral planar carbon centers, such as carbonyl carbons and trigonal carbocations, tested with `mix` and `clear` when the product center becomes tetrahedral stereogenic
+
+## Tetrahedral update modes
+
+The `TH(...)` field supports the following tetrahedral update modes:
+
+| Mode        | Meaning                                                            |
+|-------------|--------------------------------------------------------------------|
+| `'invert'`  | Invert the tetrahedral configuration.                              |
+| `'clear'`   | Remove the assigned tetrahedral chirality.                         |
+| `'unknown'` | Mark that the stereochemical outcome is unresolved.                |
+| `'mix'`     | Represent racemic or mixed formation at a tetrahedral center.      |
+
 ## Models
-Models trained during this work can be found as follows:
+
+The model and dataset are available on Hugging Face:
+
+- Model: [ClemGregArLu/chrimp_T5_min_min_1_mech-uspto-31k-th](https://huggingface.co/ClemGregArLu/chrimp_T5_min_min_1_mech-uspto-31k-th)
+- Dataset: [ClemGregArLu/mech_uspto_31k_th](https://huggingface.co/datasets/ClemGregArLu/mech_uspto_31k_th)
+
+The model can be loaded as follows:
+
 ```python
 agent.load_model(
-    tokenizer_path="SchwallerGroup/MechSMILES_tokenizer",
-    model_path="SchwallerGroup/chrimp_<architecture>_<task>_<dataset><variant>",
+    tokenizer_path="ClemGregArLu/chrimp_T5_min_min_1_mech-uspto-31k-th",
+    model_path="ClemGregArLu/chrimp_T5_min_min_1_mech-uspto-31k-th",
 )
 ```
 
-Available model configurations:
+## Training
 
-| Component      | Options                                                      | Description                                                               |
-|----------------|--------------------------------------------------------------|---------------------------------------------------------------------------|
-| Architecture   | `T5`, `LLaMa`                                                | Model architecture                                                        |
-| Task           | `min_min_1`<br>`equ_equ_n`<br>`equ_min_n`<br>`spe_min_n`     | Elementary steps<br>Equilibrated<br>Rxn w/o by-prod.<br>Rxn w/o stoichio. |
-| Dataset        | `flower`, `mech-uspto-31k`, `pmechdb`                        | Training dataset                                                          |
-| Variant        | (optional)                                                   | Can be left empty, additional details                                     |
+The model was trained in Google Colab using `scripts/train_chrimp.py`. The command assumes the TH-annotated dataset is already available at the configured `--dataset_path`. A representative command is:
 
-[All available models](https://huggingface.co/models?sort=trending&search=SchwallerGroup%2Fchrimp)
-
-**Example:**
-```python
-# Load a T5 model trained on reactions without by-products with the FlowER dataset
-agent.load_model(
-    tokenizer_path="SchwallerGroup/MechSMILES_tokenizer",
-    model_path="SchwallerGroup/chrimp_T5_equ_min_n_flower",
-)
+```bash
+python scripts/train_chrimp.py \
+  --output_dir /content/drive/MyDrive/chrimp_checkpoints/chrimp_T5_min_min_1_mech-uspto-31k-th \
+  --epochs 3 \
+  --train_batch_size 8 \
+  --eval_batch_size 8 \
+  --gradient_accumulation_steps 2 \
+  --eval_strategy epoch \
+  --fp16 \
+  --dataloader_num_workers 2 \
+  --resume_from_checkpoint auto
 ```
 
 ## Notebooks
 The notebooks of this repository are stored as `.py` files in the `notebooks` directory, and can be directly run as Python scripts.
-However, they are "inflatable" to traditional `.ipynb` using `jupytext`. To convert them, you can run the following command:
+The summary notebook is kept as `.ipynb` to preserve its presentation-oriented formatting.
+The `.py` files are "inflatable" to traditional `.ipynb` using `jupytext`. To convert them, you can run the following command:
 
 ```bash
 jupytext --to notebook notebooks/<notebook_py_path>
@@ -64,22 +95,14 @@ If you happen to do changes to these notebooks in `.ipynb` format, you can conve
 jupytext --set-formats ipynb,py:percent notebooks/<notebook_ipynb_path>
 ```
 
-## Article
+## Future improvements and current limitations
 
-**Teaching Language Models Mechanistic Explainability Through Arrow-Pushing** ([ArXiv](https://arxiv.org/abs/2512.05722) | [PDF](https://arxiv.org/pdf/2512.05722))
+For now, the `'clear'` and `'mix'` modes have the same effect, i.e. after a `'mix'` step the tetrahedral center is no longer chiral. A future improvement would be to represent `'mix'` with squiggly bonds to distinguish racemic or mixed stereochemical outcomes more explicitly.
 
-**Citation:**
-```bibtex
-@article{neukomm2025teaching,
-  title={Teaching Language Models Mechanistic Explainability Through Arrow-Pushing},
-  author={Neukomm, Th{\'e}o A and Jon{\v{c}}ev, Zlatko and Schwaller, Philippe},
-  journal={arXiv preprint arXiv:2512.05722},
-  year={2025}
-}
-```
+A clear limitation remains that although a good share of the data in `mech_uspto_31k` contains tetrahedral carbons, most of them do not participate in a reaction. As a result, most of those centers do not receive a stereo-mode descriptor and are of limited use for training.
 
 ## Acknowledgements
 
-This project has been set up using PyScaffold 4.6. For details and usage
-information on PyScaffold see https://pyscaffold.org/.
+The original [ChRIMP / MechSMILES project](https://github.com/schwallergroup/ChRIMP) was developed by Theo Neukomm in the SchwallerGroup. This repository builds on that work and extends it with explicit tetrahedral-chirality handling.
 
+The original project structure was set up using PyScaffold 4.6. This note is retained for provenance; the tetrahedral-chirality extension itself was developed on top of the existing project structure.
