@@ -1,0 +1,23 @@
+section                  , type                                          , count, percentage
+TH_presence              , target_no_TH                                  , 80599, 87.79369315396764
+TH_presence              , target_has_TH                                 , 11206, 12.206306846032351
+number_of_TH_markers     , 0_TH_markers                                  , 80599, 87.79369315396764
+number_of_TH_markers     , 1_TH_markers                                  , 11206, 12.206306846032351
+th_status                , no_stereo_relevant_event                      , 79147, 86.21207995207233
+th_status                , added_mix                                     , 11189, 12.187789336092806
+th_status                , no_matching_mode                              ,  1450,  1.5794346713141987
+th_status                , added_clear                                   ,    17,  0.018517509939545776
+th_status                , ambiguous_matching_mode                       ,     2,  0.0021785305811230326
+th_event_types_full      , None                                          , 79147, 86.21207995207233
+th_event_types_full      , planar_to_tetrahedral                         , 12639, 13.767224007407004
+th_event_types_full      , tetrahedral_acceptor                          ,    19,  0.02069604052066881
+th_event_types_individual, None                                          , 79147, 86.21207995207233
+th_event_types_individual, planar_to_tetrahedral                         , 12639, 13.767224007407004
+th_event_types_individual, tetrahedral_acceptor                          ,    19,  0.02069604052066881
+th_error                 , None                                          , 91803, 99.99782146941888
+th_error                 , 2 candidates matched target                   ,     2,  0.0021785305811230326
+th_status_vs_TH_presence , added_clear | target_has_TH=True              ,    17,  0.018517509939545776
+th_status_vs_TH_presence , added_mix | target_has_TH=True                , 11189, 12.187789336092806
+th_status_vs_TH_presence , ambiguous_matching_mode | target_has_TH=False ,     2,  0.0021785305811230326
+th_status_vs_TH_presence , no_matching_mode | target_has_TH=False        ,  1450,  1.5794346713141987
+th_status_vs_TH_presence , no_stereo_relevant_event | target_has_TH=False, 79147, 86.21207995207233
