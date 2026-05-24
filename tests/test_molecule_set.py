@@ -75,3 +75,17 @@ class TestMoleculeSet:
 
         assert "|TH(" in mechsmiles
         assert ",'mix',()" in mechsmiles
+
+    def test_planar_to_tetrahedral_attack_enumerates_mix_only_for_stereo_annotation(self):
+        ms = MoleculeSet.from_smiles("N.P(F)(Cl)Br")
+
+        moves = {
+            move
+            for move in ms.all_legal_attack_moves()
+            if move[0] == "a" and move[1] == 0 and move[2] == 1
+        }
+
+        assert ("a", 0, 1, "mix") in moves
+        assert ("a", 0, 1, "invert") not in moves
+        assert ("a", 0, 1, "clear") not in moves
+        assert ("a", 0, 1, "unknown") not in moves
