@@ -340,8 +340,12 @@ def test_TH_invert_works_without_ligand_replacement():
     [
         "[Cl:1][P@:2]([F:3])([Br:4])[I:5]|(1,2,'invert')",
         "[Cl:1][P@:2]([F:3])([Br:4])[I:5]|(1,2,'mix')",
+        "[Cl:1][P@:2]([F:3])([Br:4])[I:5]|(1,2,'clear')",
+        "[Cl:1][P@:2]([F:3])([Br:4])[I:5]|(1,2,'unknown')",
         "[CH2:1]=[CH:2][P@:3]([F:4])([Cl:5])[Br:6]|((1,2),3,'invert')",
         "[CH2:1]=[CH:2][P@:3]([F:4])([Cl:5])[Br:6]|((1,2),3,'mix')",
+        "[CH2:1]=[CH:2][P@:3]([F:4])([Cl:5])[Br:6]|((1,2),3,'clear')",
+        "[CH2:1]=[CH:2][P@:3]([F:4])([Cl:5])[Br:6]|((1,2),3,'unknown')",
     ],
 )
 def test_public_arrow_field_rejects_stereo_mode_tokens(bad_public_msmi):
