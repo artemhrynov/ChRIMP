@@ -1,3 +1,6 @@
+'''This is an old script and an other script was used for training and will be replaced soon'''
+
+
 from __future__ import annotations
 
 import argparse
