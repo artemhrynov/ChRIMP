@@ -15,11 +15,11 @@ def find_repo_root(start: Path) -> Path:
 
 REPO_ROOT = find_repo_root(Path(__file__).resolve())
 
-# Make src/ and scripts/ importable
+# Make src/ and preprocessing script importable
 sys.path.insert(0, str(REPO_ROOT / "src"))
-sys.path.insert(0, str(REPO_ROOT / "scripts"))
+sys.path.insert(0, str(REPO_ROOT / "notebooks" / "process_data"))
 
-from preprocess_hf_mech_uspto_31k_th.py import (  # noqa: E402
+from preprocess_hf_mech_uspto_31k_th import (  # noqa: E402
     collect_stereo_events,
     with_stereo_updates,
     validate_model_output,
