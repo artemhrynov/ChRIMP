@@ -74,7 +74,7 @@ class MechSmiles:
     def build_value(smiles, arrows_string="", stereo_string=""):
         value = f"{smiles}|{arrows_string}"
         if stereo_string:
-            value += f"|{stereo_string}"
+            value += f"|{stereo_string}" # the added stereo field
         return value
 
     @staticmethod
@@ -96,7 +96,7 @@ class MechSmiles:
         return MechSmiles.format_stereo_update(new_center, stereo_mode, new_pairs)
 
     @staticmethod
-    def format_stereo_update(center_map, stereo_mode, ligand_pairs):
+    def format_stereo_update(center_map, stereo_mode, ligand_pairs): #creates the TH() field itself
         if ligand_pairs:
             pairs_string = (
                 "("
@@ -125,7 +125,7 @@ class MechSmiles:
         return indices
 
     @staticmethod
-    def parse_stereo_update(stereo_string):
+    def parse_stereo_update(stereo_string): #checks whether TH() is valid
         if not stereo_string.startswith("TH(") or not stereo_string.endswith(")"):
             raise ValueError(f"Unknown stereo update: {stereo_string}")
 
@@ -403,7 +403,7 @@ class MechSmiles:
             )
         )
 
-    def process_stereo_update(self, stereo_string, atom_map_dict):
+    def process_stereo_update(self, stereo_string, atom_map_dict): #mapped atom numbers into ChRIMP's internal indices
         center_map, stereo_mode, ligand_pairs = self.parse_stereo_update(stereo_string)
 
         center_idx = atom_map_dict[center_map]

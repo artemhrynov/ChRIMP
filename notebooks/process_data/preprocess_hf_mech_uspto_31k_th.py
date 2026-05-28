@@ -154,7 +154,7 @@ def canonical_component_counter(
     return Counter(canonical.split("."))
 
 
-def build_step_targets(df: pd.DataFrame) -> dict[int, str]: #understan this function better
+def build_step_targets(df: pd.DataFrame) -> dict[int, str]: 
     targets: dict[int, str] = {}
 
     for _, group in df.groupby("rxn_idx", sort=False):
@@ -192,7 +192,7 @@ def find_ligand_pairs(
 
     return ()
 
-#Helper collects carbonyl carbons
+#Helper collects carbonyl carbons (maybe remove later)
 def is_carbonyl_carbon(ms, center_idx: int) -> bool:
     center = ms.atoms[center_idx]
 
@@ -208,7 +208,6 @@ def is_carbonyl_carbon(ms, center_idx: int) -> bool:
     return False
 
 #Helper collects trigonal carbocations
-
 def is_trigonal_carbocation(ms, center_idx: int) -> bool:
     center = ms.atoms[center_idx]
 
@@ -221,8 +220,8 @@ def is_trigonal_carbocation(ms, center_idx: int) -> bool:
     neighbors = ms.atom_neighbor_indices(center_idx)
 
     return len(neighbors) == 3
-#Helper detects whether the product can be stereogenic after the move
 
+#Helper detects whether the product can be stereogenic after the move
 def product_center_becomes_tetrahedral_stereogenic( #check this helper once again
     product_ms,
     center_idx: int,
@@ -261,6 +260,15 @@ def is_planar_to_tetrahedral_stereo_event(
         product_ms,
         center_idx,
     )
+
+'''
+Internal maps -> normal map
+Arrow parsing
+Record broken bonds
+Apply arrows to get the product
+
+
+'''
 
 def collect_stereo_events(msmi: MechSmiles) -> list[StereoEvent]:
     idx_to_map = {
@@ -372,14 +380,19 @@ def format_stereo_updates(
         for center_map, mode, ligand_pairs in grouped_updates
     )
 
-
-def with_stereo_updates(
+"""
+Builds the final candidate
+"""
+def with_stereo_updates( 
     mech_smi: str, events: list[StereoEvent], modes: tuple[str, ...]
 ) -> str:
     smiles, arrows, _ = split_mech_smi(mech_smi)
     stereo_updates = format_stereo_updates(events, modes)
     return MechSmiles.build_value(smiles, arrows, stereo_updates)
 
+"""
+Check whether one of the candidates is correct
+"""
 
 def validate_model_output(
     predicted_mech_smi: str,
@@ -421,7 +434,9 @@ def validate_model_output(
 
     return predicted_counter == target_counter, ""
 
-
+"""
+The reason why we can have so many "mixes" (maybe need to remove)
+"""
 def candidate_priority(
     events: list[StereoEvent],
     modes: tuple[str, ...],
@@ -464,6 +479,20 @@ def resolve_matching_candidates(
         th_event_types=event_types,
     )
 
+'''
+1. reject invalid input
+2. parse MechSMILES
+3. collect stereo events
+4. if no event -> return original string
+5. generate all mode combinations
+6. for each mode combination:
+   - build candidate TH string
+   - validate candidate product against target
+7. if no candidate matches -> no_matching_mode
+8. if several candidates match -> resolve ambiguity
+9. if one candidate matches -> return annotated MechSMILES
+'''
+
 def infer_th_mech_smi(
     mech_smi: str,
     target_smiles: str,
@@ -489,7 +518,7 @@ def infer_th_mech_smi(
 
     event_types = tuple(event.event_type for event in events)
 
-    keep_stereo_center_maps = {
+    keep_stereo_center_maps = { #the stereochemistry is compared only for centers that were already chiral acceptors
         event.center_map
         for event in events
         if event.event_type == "tetrahedral_acceptor"
@@ -500,7 +529,7 @@ def infer_th_mech_smi(
     matches: dict[str, tuple[str, ...]] = {}
     candidate_errors: list[str] = []
 
-    for modes in product(*(event.mode_options for event in events)):
+    for modes in product(*(event.mode_options for event in events)): #tries all the modes
         candidate = with_stereo_updates(mech_smi, events, modes)
         matches_target, error = validate_model_output(
             candidate,
