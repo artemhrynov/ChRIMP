@@ -42,8 +42,6 @@ if TYPE_CHECKING:
 
 
 DEFAULT_DATASET_NAME = "SchwallerGroup/mech_uspto_31k"
-DEFAULT_MODE_OPTIONS = ("invert", "clear") #should be removed later, different logic is used
-SUPPORTED_MODE_OPTIONS = {"invert", "clear", "unknown", "mix"}
 TETRAHEDRAL_ACCEPTOR_MODES = ("invert", "clear")
 PLANAR_TO_TETRAHEDRAL_MODES = ("mix", "clear")
 
@@ -469,7 +467,6 @@ def resolve_matching_candidates(
 def infer_th_mech_smi(
     mech_smi: str,
     target_smiles: str,
-    mode_options: tuple[str, ...] = DEFAULT_MODE_OPTIONS,
 ) -> InferenceResult:
     if not isinstance(mech_smi, str) or not mech_smi:
         return InferenceResult(str(mech_smi), "invalid_input", "empty mech_smi_min")
@@ -532,7 +529,6 @@ def infer_th_mech_smi(
 def annotate_split_dataset(
     split_name: str,
     dataset: "Dataset",
-    mode_options: tuple[str, ...],
     max_rows: int | None = None,
 ) -> tuple["Dataset", dict[str, Any]]:
     from datasets import Dataset
@@ -561,7 +557,7 @@ def annotate_split_dataset(
     for row_index, row in df.iterrows():
         mech_smi = row["mech_smi_min"]
         target_smiles = targets.get(row_index, "")
-        result = infer_th_mech_smi(mech_smi, target_smiles, mode_options)
+        result = infer_th_mech_smi(mech_smi, target_smiles)
         event_type_values.append(",".join(result.th_event_types))
 
         annotated_values.append(result.mech_smi_min_th)
@@ -611,7 +607,6 @@ def annotate_split_dataset(
 
 def annotate_dataset(
     ds: "DatasetDict",
-    mode_options: tuple[str, ...] = DEFAULT_MODE_OPTIONS,
     max_rows: int | None = None,
 ) -> tuple["DatasetDict", dict[str, Any]]:
     from datasets import DatasetDict
@@ -629,7 +624,6 @@ def annotate_dataset(
         annotated_split, split_report = annotate_split_dataset(
             split_name,
             split_dataset,
-            mode_options=mode_options,
             max_rows=max_rows,
         )
         annotated_splits[split_name] = annotated_split
@@ -652,19 +646,7 @@ def annotate_dataset(
     return DatasetDict(annotated_splits), report
 
 
-def parse_mode_options(value: str) -> tuple[str, ...]:
-    modes = tuple(mode.strip() for mode in value.split(",") if mode.strip())
-    if not modes:
-        raise argparse.ArgumentTypeError("--mode_options cannot be empty")
 
-    invalid_modes = sorted(set(modes) - SUPPORTED_MODE_OPTIONS)
-    if invalid_modes:
-        raise argparse.ArgumentTypeError(
-            f"Unsupported mode(s): {invalid_modes}. "
-            f"Supported modes are: {sorted(SUPPORTED_MODE_OPTIONS)}"
-        )
-
-    return modes
 
 
 def parse_bool(value: str | bool) -> bool:
@@ -686,12 +668,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--push_to_hub", type=parse_bool, default=False)
     parser.add_argument("--hub_repo_id", default=None)
     parser.add_argument("--max_rows", type=int, default=None)
-    parser.add_argument(
-        "--mode_options",
-        type=parse_mode_options,
-        default=DEFAULT_MODE_OPTIONS,
-        help="Comma-separated stereo modes to test, e.g. invert,clear",
-    )
+    
     return parser.parse_args()
 
 
