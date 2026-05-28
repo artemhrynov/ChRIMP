@@ -416,6 +416,7 @@ class MoleculeSet:
             neighbors.append(neighbor.idx)
         return tuple(neighbors)
 
+    ''' Probably useless at this point
     def is_trigonal_planar_to_tetrahedral_addition(
         self, center_idx, incoming_ligand_idx
     ):
@@ -434,7 +435,7 @@ class MoleculeSet:
         return center_idx in probe_ms.potential_tetrahedral_chiral_atom_indices(
             probe_mol
         )
-
+    '''
     def update_tetrahedral_chirality(
         self, center_idx, ligand_replacements=None, stereo_mode=None
     ):
@@ -787,30 +788,18 @@ class MoleculeSet:
         return new_mol_set
 
     def make_bond_attack_move(self, move, one_e_attack: bool = False) -> "MoleculeSet":
-        stereo_mode = self.parse_attack_stereo_mode(move, "ba")
         inter_ms = (
             self.make_homocleavage_move(("hv", move[1], move[2]))
             if one_e_attack
             else self.make_ionization_move(("i", move[1], move[2]))
         )
-        attack_move = (
-            ("a", move[2], move[3], stereo_mode)
-            if stereo_mode is not None
-            else ("a", move[2], move[3])
+        return inter_ms.make_attack_move(
+            ("a", move[2], move[3]), one_e_attack=one_e_attack
         )
-        return inter_ms.make_attack_move(attack_move, one_e_attack=one_e_attack)
 
     def make_attack_move(self, move, one_e_attack: bool = False) -> "MoleculeSet":
         mol_set_copy = self.copy()
-        stereo_mode = self.parse_attack_stereo_mode(move, "a")
         idx_attacker, idx_electron_acceptor = move[1], move[2]
-        if stereo_mode == "mix" and not self.is_trigonal_planar_to_tetrahedral_addition(
-            idx_electron_acceptor, idx_attacker
-        ):
-            raise ValueError(
-                "Stereo mode 'mix' is only valid when an attack creates a "
-                "four-ligand center from a three-ligand center"
-            )
         attacker, acceptor = (
             mol_set_copy.atoms[idx_attacker],
             mol_set_copy.atoms[idx_electron_acceptor],
@@ -825,9 +814,7 @@ class MoleculeSet:
             attacker.already_used_for_donor = True
             acceptor.already_used_for_acceptor = True
 
-        acceptor_stereo_mode = stereo_mode
-        if acceptor_stereo_mode is None and acceptor.has_tetrahedral_chirality:
-            acceptor_stereo_mode = "clear"
+        acceptor_stereo_mode = "clear" if acceptor.has_tetrahedral_chirality else None
 
         mol_set_copy.refresh_tetrahedral_chirality(idx_attacker)
         if acceptor_stereo_mode is not None:
@@ -1108,14 +1095,7 @@ class MoleculeSet:
                     and not atom.already_used_for_donor
                     and not other_atom.already_used_for_acceptor
                 ):
-                    for stereo_mode in self.stereo_modes_for_acceptor(
-                        other_atom.idx, atom.idx
-                    ):
-                        a_moves.append(
-                            ("a", atom.idx, other_atom.idx)
-                            if stereo_mode is None
-                            else ("a", atom.idx, other_atom.idx, stereo_mode)
-                        )
+                    a_moves.append(("a", atom.idx, other_atom.idx))
         return a_moves
 
     def all_legal_bond_attack_moves(
@@ -1166,20 +1146,7 @@ class MoleculeSet:
                                 or attacker.already_used_for_acceptor
                                 or attacker.already_used_for_donor
                             ):
-                                for stereo_mode in self.stereo_modes_for_acceptor(
-                                    acceptor.idx, attacker.idx
-                                ):
-                                    ba_moves.append(
-                                        ("ba", donor.idx, attacker.idx, acceptor.idx)
-                                        if stereo_mode is None
-                                        else (
-                                            "ba",
-                                            donor.idx,
-                                            attacker.idx,
-                                            acceptor.idx,
-                                            stereo_mode,
-                                        )
-                                    )
+                                ba_moves.append(("ba", donor.idx, attacker.idx, acceptor.idx))
         return ba_moves
 
     def calc_molblock(self, vts_is_uranium=False):
