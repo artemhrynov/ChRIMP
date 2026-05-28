@@ -90,7 +90,7 @@ class ChrimpAtom:
             Chem.rdchem.ChiralType.CHI_TETRAHEDRAL_CCW,
         }
 
-    #Helper: removes tetrahedral chirality if needed (resets tag to "unspecified", the stereo neighbour list -- to empty)
+    #Helper: removes tetrahedral chirality if needed (resets tag to "unspecified" and the stereo neighbour list to empty)
     def clear_tetrahedral_chirality(self):
         self.chiral_tag = Chem.rdchem.ChiralType.CHI_UNSPECIFIED
         self.chiral_neighbors = ()
@@ -372,7 +372,7 @@ class MoleculeSet:
                     inversions += 1
         return inversions % 2 == 1
 
-    #Helper: treats new ligands on the atom
+    #Helper: treats new ligands on the atom AN OLD FUNCTION, MAYBE DELETE LATER
     @staticmethod
     def remap_chiral_neighbors_after_replacement(
         original_order, current_order, ligand_replacements=None
@@ -438,10 +438,9 @@ class MoleculeSet:
     def update_tetrahedral_chirality(
         self, center_idx, ligand_replacements=None, stereo_mode=None
     ):
-        """Update a tetrahedral stereo frame after one or more ligand changes.
-
-        ``stereo_mode=None`` is the internal "preserve the stored frame" path.
-        Explicit modes are reserved for chemically meaningful annotations.
+        """
+        Update a tetrahedral stereo frame
+        
         """
         valid_stereo_modes = self.attack_stereo_modes
         if stereo_mode is not None and stereo_mode not in valid_stereo_modes:
@@ -471,9 +470,13 @@ class MoleculeSet:
                         "Stereo mode 'mix' requires the center to have four "
                         "ligands after the move"
                     )
-            # These modes intentionally leave the center without an assigned
-            # tetrahedral tag. For "mix", this represents a racemic outcome;
-            # a richer future representation could encode wavy/squiggly bonds.
+            '''
+
+            These modes intentionally leave the center without an assigned
+            tetrahedral tag. For "mix", this represents a racemic outcome;
+            maybe we can later encode the wiggly bonds in some way 
+
+            '''
             center.clear_tetrahedral_chirality()
             self.chiral = any(atom.has_tetrahedral_chirality for atom in self.atoms) # after you potentially cleaned this atom, is the molecule still chiral
             return stereo_mode in {"mix", "clear", "unknown"}
