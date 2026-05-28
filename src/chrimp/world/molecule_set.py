@@ -538,16 +538,7 @@ class MoleculeSet:
         }
         return bond_types[int(typebondint)]
 
-    @classmethod
-    def parse_attack_stereo_mode(cls, move, expected_kind):
-        base_len = 3 if expected_kind == "a" else 4
-        if move[0] != expected_kind:
-            raise ValueError(f"Expected move kind {expected_kind!r}, got {move[0]!r}")
-        if len(move) == base_len:
-            return None
-        if len(move) == base_len + 1 and move[-1] in cls.attack_stereo_modes:
-            return move[-1]
-        raise ValueError(f"Invalid {expected_kind!r} move shape: {move!r}")
+    
 
     def replace_or_create_bond(self, idx_atom_1, idx_atom_2, delta_bond_order):
         bond = None
@@ -589,18 +580,7 @@ class MoleculeSet:
         if atom.has_tetrahedral_chirality or stereo_mode in {"unknown", "clear", "mix"}:
             self.update_tetrahedral_chirality(atom_idx, stereo_mode=stereo_mode)
 
-    def stereo_modes_for_acceptor(self, acceptor_idx, incoming_ligand_idx=None):
-        acceptor = self.atoms[acceptor_idx]
-        if acceptor.has_tetrahedral_chirality:
-            return ("invert",)
-        if (
-            incoming_ligand_idx is not None
-            and self.is_trigonal_planar_to_tetrahedral_addition(
-                acceptor_idx, incoming_ligand_idx
-            )
-        ):
-            return ("mix",)
-        return (None,)
+    
 
     #Helper: ChrimpAtom -> RDKit atom
     def to_rdkit_mol(self, include_chirality=True):
