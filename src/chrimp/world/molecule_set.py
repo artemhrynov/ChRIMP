@@ -416,26 +416,7 @@ class MoleculeSet:
             neighbors.append(neighbor.idx)
         return tuple(neighbors)
 
-    ''' Probably useless at this point
-    def is_trigonal_planar_to_tetrahedral_addition(
-        self, center_idx, incoming_ligand_idx
-    ):
-        center = self.atoms[center_idx]
-        current_neighbors = self.atom_neighbor_indices(center_idx)
-        if (
-            center.has_tetrahedral_chirality
-            or len(current_neighbors) != 3
-            or incoming_ligand_idx in current_neighbors
-        ):
-            return False
-
-        probe_ms = self.copy()
-        probe_ms.replace_or_create_bond(incoming_ligand_idx, center_idx, 1)
-        probe_mol = probe_ms.to_rdkit_mol(include_chirality=False)
-        return center_idx in probe_ms.potential_tetrahedral_chiral_atom_indices(
-            probe_mol
-        )
-    '''
+    
     def update_tetrahedral_chirality(
         self, center_idx, ligand_replacements=None, stereo_mode=None
     ):

@@ -1,8 +1,8 @@
 """
-Annotate SchwallerGroup/mech_uspto_31k with explicit TH(...) updates.
+Annotates a dataset with explicit TH(...) updates.
 
-The source dataset is left untouched. This script loads the Hugging Face
-DatasetDict, preserves its splits, and adds mech_smi_min_th plus diagnostic
+This script loads the Hugging Face DatasetDict,
+preserves its splits, and adds mech_smi_min_th plus diagnostic
 columns.
 
 Two stereochemical event types are considered:
