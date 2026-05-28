@@ -6,12 +6,8 @@ from datasets import load_from_disk
 
 
 def find_repo_root(start: Path) -> Path:
-    """
-    Find the ChRIMP repo root from the current file location.
-    Works even if this script is inside scripts/test_stereo_preprocess/.
-    """
     for path in [start, *start.parents]:
-        if (path / "scripts" / "annotate_hf_mech_uspto_31k_th.py").exists():
+        if (path / "notebooks" / "process_data" / "preprocess_hf_mech_uspto_31k_th.py").exists():
             return path
 
     raise RuntimeError("Could not find ChRIMP repository root.")
@@ -23,7 +19,7 @@ REPO_ROOT = find_repo_root(Path(__file__).resolve())
 sys.path.insert(0, str(REPO_ROOT / "src"))
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
 
-from annotate_hf_mech_uspto_31k_th import (  # noqa: E402
+from preprocess_hf_mech_uspto_31k_th.py import (  # noqa: E402
     collect_stereo_events,
     with_stereo_updates,
     validate_model_output,

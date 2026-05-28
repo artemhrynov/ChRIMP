@@ -692,7 +692,6 @@ def main() -> None:
 
     annotated, report = annotate_dataset(
         ds,
-        mode_options=args.mode_options,
         max_rows=args.max_rows,
     )
 
