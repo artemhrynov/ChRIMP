@@ -1,4 +1,5 @@
 '''This is an old script and an other script was used for training and will be replaced soon'''
+"Another comment to test something"
 
 
 from __future__ import annotations
