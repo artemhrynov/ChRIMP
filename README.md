@@ -9,7 +9,7 @@ The extension keeps the original MechSMILES electron-flow representation and add
 ```text
 SMILES|electron_movement|TH(center,'mode',ligand_replacements)
 ```
-
+Test phrase
 The `TH(...)` annotation represents tetrahedral stereochemical outcomes such as inversion, clearing a stereochemical assignment, an unknown stereochemical outcome, or racemic/mixed formation. The added code covers parsing, formatting, remapping, tokenization, dataset annotation, model training, and tests for the tetrahedral-chirality extension.
 
 ## Project information
